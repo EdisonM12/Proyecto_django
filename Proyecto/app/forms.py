@@ -1,11 +1,13 @@
 from django import forms
 from django.core.exceptions import ValidationError
-from django.template.context_processors import request
+from django.core.files.uploadedfile import UploadedFile
 
 from .models import Curso, Profesor, Administrador, Estudiante, Evaluaciones, Calificacion, Materia, LoginProfesor, LoginEstudiante, Estudiantes_pendientes
 
 import re
 from datetime import date
+
+MAX_EVALUATION_FILE_SIZE = 10 * 1024 * 1024
 
 class CursoForm(forms.ModelForm):
     class Meta:
@@ -80,7 +82,7 @@ class ProfesorForm(forms.ModelForm):
         return apellido
 
     def clean_cedula(self):
-        cedula = self.cleaned_data.get('cedula')
+        cedula = (self.cleaned_data.get('cedula') or '').strip()
 
 
         if len(cedula) != 10:
@@ -144,7 +146,7 @@ class ProfesorForm(forms.ModelForm):
 
         edad = hoy.year - fecha.year - ((hoy.month, hoy.day) < (fecha.month, fecha.day))
         if edad < 18:
-            raise forms.ValidationError("El estudiante debe tener al menos 5 años.")
+            raise forms.ValidationError("El profesor debe tener al menos 18 años.")
         if edad > 80:
             raise forms.ValidationError("Edad no válida.")
 
@@ -161,7 +163,6 @@ class Login3(forms.Form):
         required=True,
         widget=forms.TextInput(attrs={
             'placeholder': 'Ej: 202410230',
-            'style': 'width: 100%; padding: 14px 18px; border: 1px solid rgba(156, 39, 176, 0.4); border-radius: 10px; background-color: rgba(255, 255, 255, 0.08); color: #f0f0f0; font-size: 1em;',
              'id':'login_es',
         })
     )
@@ -189,9 +190,10 @@ class Login1(forms.Form):
         email = cleaned.get("email")
         password = cleaned.get("password")
 
-
-        if not Administrador.objects.filter(email=email, password=password).exists():
-            raise forms.ValidationError("Correo o contraseña incorrectos")
+        if email and password:
+            usuario = Administrador.objects.filter(email=email).first()
+            if not usuario or not usuario.check_password(password):
+                raise forms.ValidationError("Correo o contraseña incorrectos")
 
         return cleaned
 class Login2(forms.Form):
@@ -208,9 +210,10 @@ class Login2(forms.Form):
         email = cleaned.get("email")
         password = cleaned.get("password")
 
-
-        if not LoginProfesor.objects.filter(email=email, password=password).exists():
-            raise forms.ValidationError("Correo o contraseña incorrectos")
+        if email and password:
+            usuario = LoginProfesor.objects.filter(email=email).first()
+            if not usuario or not usuario.check_password(password):
+                raise forms.ValidationError("Correo o contraseña incorrectos")
         return cleaned
 
 
@@ -219,33 +222,75 @@ class Login2(forms.Form):
 
 class PendientesForm(forms.ModelForm):
 
+    password = forms.CharField(
+        widget=forms.PasswordInput(attrs={
+            'placeholder': 'Crea una contraseña segura'
+        }),
+        label="Contraseña"
+    )
 
+    class Meta:
+        model = Estudiantes_pendientes
+        fields = ['nombre', 'apellido', 'email', 'direccion', 'telefono', 'cedula']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'placeholder': 'Tu nombre'}),
+            'apellido': forms.TextInput(attrs={'placeholder': 'Tu apellido'}),
+            'email': forms.EmailInput(attrs={'placeholder': 'correo@ejemplo.com', 'id': 'email'}),
+            'direccion': forms.TextInput(attrs={'placeholder': 'Tu dirección'}),
+            'cedula': forms.TextInput(attrs={'placeholder': 'Tu cedula'}),
+            'telefono': forms.TextInput(attrs={'placeholder': '0999999999'}),
+        }
 
-        password = forms.CharField(
-            widget=forms.PasswordInput(attrs={
-                'placeholder': 'Crea una contraseña segura'
-            }),
-            label="Contraseña"
-        )
+    def _excluir_actual(self, qs):
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        return qs
 
-        class Meta:
-            model = Estudiantes_pendientes
-            fields = ['nombre', 'apellido', 'email', 'direccion', 'telefono', 'cedula']
-            widgets = {
-                'nombre': forms.TextInput(attrs={'placeholder': 'Tu nombre'}),
-                'apellido': forms.TextInput(attrs={'placeholder': 'Tu apellido'}),
-                'email': forms.EmailInput(attrs={'placeholder': 'correo@ejemplo.com', 'id': 'email'}),
-                'direccion': forms.TextInput(attrs={'placeholder': 'Tu dirección'}),
-                'cedula': forms.TextInput(attrs={'placeholder': 'Tu cedula'}),
-                'telefono': forms.TextInput(attrs={'placeholder': '0999999999'}),
-            }
+    def clean_email(self):
+        correo = (self.cleaned_data.get("email") or "").strip()
+        if not correo:
+            raise forms.ValidationError("El correo es obligatorio.")
 
-        def clean_email(self):
-            correo = self.cleaned_data.get("email")
-            qs = LoginEstudiante.objects.filter(email=correo).exists()
-            if qs:
-                raise forms.ValidationError( "Correo o usuario ya existente")
-            return correo
+        existe_login = LoginEstudiante.objects.filter(email__iexact=correo).exists()
+        existe_pendiente = self._excluir_actual(
+            Estudiantes_pendientes.objects.filter(email__iexact=correo)
+        ).exists()
+
+        if existe_login or existe_pendiente:
+            raise forms.ValidationError("Correo o usuario ya existente")
+        return correo
+
+    def clean_cedula(self):
+        cedula = (self.cleaned_data.get("cedula") or "").strip()
+        if not cedula.isdigit():
+            raise forms.ValidationError("La cédula debe contener solo números.")
+        if len(cedula) != 10:
+            raise forms.ValidationError("La cédula debe tener exactamente 10 dígitos.")
+
+        existe_estudiante = Estudiante.objects.filter(cedula=cedula).exists()
+        existe_pendiente = self._excluir_actual(
+            Estudiantes_pendientes.objects.filter(cedula=cedula)
+        ).exists()
+
+        if existe_estudiante or existe_pendiente:
+            raise forms.ValidationError("Esta cédula ya está registrada.")
+        return cedula
+
+    def clean_telefono(self):
+        telefono = (self.cleaned_data.get("telefono") or "").strip()
+        if not telefono.isdigit():
+            raise forms.ValidationError("El teléfono debe tener solo números.")
+        if len(telefono) != 10:
+            raise forms.ValidationError("El teléfono debe tener exactamente 10 dígitos.")
+
+        existe_estudiante = Estudiante.objects.filter(telefono=telefono).exists()
+        existe_pendiente = self._excluir_actual(
+            Estudiantes_pendientes.objects.filter(telefono=telefono)
+        ).exists()
+
+        if existe_estudiante or existe_pendiente:
+            raise forms.ValidationError("Este teléfono ya está registrado.")
+        return telefono
 
 
 class EstudianteForm(forms.ModelForm):
@@ -254,7 +299,7 @@ class EstudianteForm(forms.ModelForm):
         fields = ['nombre', 'apellido', 'direccion', 'telefono', 'cedula' ]
 
     def clean_cedula(self):
-        cedula = self.cleaned_data.get('cedula')
+        cedula = (self.cleaned_data.get('cedula') or '').strip()
 
 
         if len(cedula) != 10:
@@ -276,16 +321,14 @@ class EstudianteForm(forms.ModelForm):
         verificador = 0 if modulo == 0 else 10 - modulo
         if verificador != int(cedula[9]):
             raise forms.ValidationError("Cédula inválida.")
-        fields = ['nombre', 'apellido', 'direccion', 'telefono', 'curso', 'contraseñas']
 
-    def clean_email(self):
-        correo = self.cleaned_data.get("email")
-        qs = LoginEstudiante.objects.filter(email=correo)
+        qs = Estudiante.objects.filter(cedula=cedula)
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise forms.ValidationError("Este correo ya está registrado.")
-        return correo
+            raise forms.ValidationError("Esta cédula ya está registrada.")
+
+        return cedula
 
     def clean_telefono(self):
         telefono = str(self.cleaned_data.get("telefono"))
@@ -325,9 +368,19 @@ class EvaluacionesForm(forms.ModelForm):
     def clean_archivo(self):
         archivo = self.cleaned_data.get("archivo")
 
-        if archivo:
-            if not archivo.name.lower().endswith(".pdf"):
-                raise forms.ValidationError("Solo se permiten archivos PDF.")
+        if not archivo or not isinstance(archivo, UploadedFile):
+            return archivo
+
+        if not archivo.name.lower().endswith(".pdf"):
+            raise forms.ValidationError("Solo se permiten archivos PDF.")
+
+        if archivo.size > MAX_EVALUATION_FILE_SIZE:
+            raise forms.ValidationError("El archivo PDF no puede superar los 10 MB.")
+
+        header = archivo.read(5)
+        archivo.seek(0)
+        if header != b"%PDF-":
+            raise forms.ValidationError("El contenido del archivo no parece ser un PDF válido.")
 
         return archivo
 

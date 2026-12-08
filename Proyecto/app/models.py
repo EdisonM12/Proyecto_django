@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib import messages
-from django.contrib.auth.hashers import make_password, check_password
+from django.contrib.auth.hashers import make_password
+from .utils.security import verify_password
 
 
 
@@ -11,6 +12,12 @@ class Administrador(models.Model):
         db_table = "Administrador"
         managed = False
 
+    def set_password(self, raw_password):
+        self.password = make_password(raw_password)
+
+    def check_password(self, raw_password):
+        return verify_password(self, raw_password)
+
 
 
 class LoginProfesor(models.Model):
@@ -20,7 +27,7 @@ class LoginProfesor(models.Model):
         self.password = make_password(raw_password)
 
     def check_password(self, raw_password):
-        return check_password(raw_password, self.password)
+        return verify_password(self, raw_password)
 
 
 
@@ -30,7 +37,7 @@ class Profesor(models.Model):
     apellido= models.CharField(max_length=100)
     cedula= models.CharField(max_length=100, unique=True)
     correo= models.EmailField(max_length=100, unique=True)
-    fecha_nacimiento= models.DateField(),
+    fecha_nacimiento = models.DateField(null=True, blank=True)
 
 
 
@@ -70,7 +77,7 @@ class LoginEstudiante(models.Model):
         self.save()
 
     def check_password(self, raw_password):
-        return check_password(raw_password, self.password)
+        return verify_password(self, raw_password)
 
 class Estudiantes_pendientes(models.Model):
     nombre = models.CharField(max_length=255)

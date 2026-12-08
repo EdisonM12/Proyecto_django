@@ -1,9 +1,10 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Estudiante</title>
+    <title>Portal estudiante | Educación Básica</title>
     <style>
 
         * {
@@ -232,28 +233,37 @@
             to { opacity: 1; transform: translateY(0); }
         }
     </style>
+  <!-- AOS/GSAP effects -->
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/shared/role-dashboard.css' %}">
+  <style>
+    /* Fallback: si AOS no carga, no ocultar contenido */
+    html:not(.aos-ready) [data-aos] { opacity: 1 !important; transform: none !important; }
+  </style>
 </head>
-<body>
+<body class="role-dashboard role-student">
 
     <!-- ===== HEADER ===== -->
     <header>
-        <h1>Bienvenido</h1>
+        <div class="school-brand">
+            <span class="school-mark">EB</span>
+            <span>Educación Básica<small>Portal del estudiante</small></span>
+        </div>
         <nav>
             <ul>
-                <li><a href="{% url 'app:listar_cursos' %}">Cursos</a></li>
-                <li><a href="{% url 'app:listar_profesores' %}">Profesores</a></li>
-                <li><a href="{% url 'app:listar_evaluacion'%}">Actividades</a></li>
-                <li><a href="{% url 'app:listar_calificacion'%}">Notas</a></li>
-                <li><a href="{% url 'app:home'%}" class="btn">Cerrar cesion</a></li>
+                <li><a href="{% url 'app:perfil' %}">Mi perfil</a></li>
+                <li><a href="{% url 'app:evaluaciones_ver' %}">Evaluaciones</a></li>
+                <li><a href="{% url 'app:notas_estudiante' %}">Mis notas</a></li>
+                <li><a href="{% url 'app:logout' %}" class="btn">Cerrar sesión</a></li>
             </ul>
         </nav>
     </header>
 
     <section class="hero">
         <div class="hero-text">
-            <h2>Tu espacio de estudio personalizado</h2>
+            <h2>Tu espacio de aprendizaje</h2>
             <p>Organiza tus materias, tareas y proyectos en un solo lugar.</p>
-            <a href="{% url 'app:listar_evaluacion'%}" class="btn">Ver mis materias</a>
+            <a href="{% url 'app:evaluaciones_ver' %}" class="btn">Ver mis materias</a>
         </div>
     </section>
 
@@ -263,24 +273,74 @@
             <div class="card">
                 <h3>Matemáticas</h3>
                 <p>Aprende álgebra, geometría y cálculo.</p>
-                <a href="#">Ver más</a>
+                <a href="{% url 'app:evaluaciones_ver' %}">Ver evaluaciones</a>
             </div>
             <div class="card">
                 <h3>Lengua</h3>
                 <p>Mejora tu ortografía y redacción.</p>
-                <a href="#">Ver más</a>
+                <a href="{% url 'app:evaluaciones_ver' %}">Ver evaluaciones</a>
             </div>
             <div class="card">
                 <h3>Historia</h3>
                 <p>Explora los hechos que cambiaron el mundo.</p>
-                <a href="#">Ver más</a>
+                <a href="{% url 'app:notas_estudiante' %}">Ver mis notas</a>
             </div>
         </div>
     </section>
 
     <footer>
-        <p>© 2025 Portal del Estudiante | Todos los derechos reservados al grupo 6</p>
+        <p>© 2026 Educación Básica · Portal académico</p>
     </footer>
 
+  <!-- AOS/GSAP effects -->
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    (function () {
+      function initEffects() {
+        if (!window.gsap) return;
+        var targets = document.querySelectorAll('.container, .card, .panel, form, table, nav, header, .main, .content, .sidebar, .profile-card, .login-box, .welcome-message, .login-container, .page, .header, .footer, .messages, .table, .box, .wrapper, section');
+        var list = Array.prototype.slice.call(targets);
+        if (!list.length) {
+          list = Array.prototype.slice.call(document.body.children).filter(function (el) {
+            return el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE' && el.tagName !== 'LINK';
+          });
+        }
+        // Aplica AOS solo si la librería cargó; si no, GSAP hace la animación sin ocultar contenido
+        if (window.AOS) {
+          document.documentElement.classList.add('aos-ready');
+          list.forEach(function (el, i) {
+            if (!el.getAttribute('data-aos')) {
+              var effects = ['fade-up', 'fade-right', 'fade-left', 'zoom-in'];
+              el.setAttribute('data-aos', effects[i % effects.length]);
+            }
+          });
+          AOS.init({ duration: 700, easing: 'ease-out-cubic', once: true, offset: 40 });
+          if (AOS.refreshHard) AOS.refreshHard();
+        } else {
+          // fallback: asegurar visibilidad
+          list.forEach(function (el) { el.style.opacity = ''; el.style.transform = ''; });
+        }
+        // Evita conflicto con animaciones anime.js existentes (p.ej. login/admin inicio)
+        if (!window.anime) {
+          gsap.from(list, { opacity: 0, y: 24, duration: 0.7, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity' });
+        } else {
+          gsap.to('body', { duration: 0.2, opacity: 1 });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initEffects);
+      } else {
+        initEffects();
+      }
+      // Fallback duro: nunca dejar la página invisible
+      window.addEventListener('load', function () {
+        document.documentElement.classList.remove('aos-loading');
+        document.querySelectorAll('[data-aos]').forEach(function (el) {
+          if (getComputedStyle(el).opacity === '0') { el.style.opacity = '1'; el.style.transform = 'none'; }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

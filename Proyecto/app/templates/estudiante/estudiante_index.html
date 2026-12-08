@@ -3,443 +3,389 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login y Registro Estudiante</title>
+    <title>Acceso Estudiante</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --bg1: #1e3c72;
+            --bg2: #2a5298;
+            --bg3: #7e22ce;
+            --primary: #5b6ee8;
+            --primary2: #764ba2;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --surface: #ffffff;
         }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2rem;
+            padding: 24px;
             position: relative;
             overflow-x: hidden;
         }
-
         body::before {
             content: '';
             position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
+            inset: -50%;
+            width: 200%; height: 200%;
             background: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
-            background-size: 50px 50px;
-            animation: moveBackground 20s linear infinite;
+            background-size: 46px 46px;
+            animation: moveBg 22s linear infinite;
         }
-
-        @keyframes moveBackground {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(50px, 50px); }
-        }
-
-        .container {
-            max-width: 1200px;
+        @keyframes moveBg { from { transform: translate(0,0);} to { transform: translate(46px,46px);} }
+        .shell {
             width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 3rem;
+            max-width: 980px;
             position: relative;
             z-index: 1;
-            margin-left: auto;
-            margin-right: 0;
-            padding-right: 2rem;
         }
-
-        h1 {
-            grid-column: span 2;
-            color: #ffffff;
-            font-size: 2.5rem;
-            font-weight: 700;
-            text-align: center;
-            margin-bottom: 0.5rem;
-            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-            letter-spacing: -0.5px;
-        }
-
-        h1:first-of-type {
-            margin-top: 0;
-        }
-
-        form {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 2rem;
-            padding: 3rem;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3),
-                        0 0 0 1px rgba(255, 255, 255, 0.1);
-            position: relative;
-            overflow: hidden;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        form::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 5px;
-            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #4facfe);
-            background-size: 200% 100%;
-            animation: gradientShift 3s ease infinite;
-        }
-
-        @keyframes gradientShift {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
-
-        form:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4),
-                        0 0 0 1px rgba(255, 255, 255, 0.2);
-        }
-
-        .mb-3 {
-            margin-bottom: 1.5rem;
-            position: relative;
-        }
-
-        label {
-            display: block;
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: #374151;
-            margin-bottom: 0.6rem;
-            letter-spacing: 0.3px;
-            transition: color 0.3s ease;
-        }
-
-        input[type="text"],
-        input[type="email"],
-        input[type="password"],
-        input[type="number"],
-        select,
-        textarea {
-            width: 100%;
-            padding: 1rem 1.25rem;
-            font-size: 1rem;
-            font-family: 'Poppins', sans-serif;
-            border: 2px solid #e5e7eb;
-            border-radius: 1rem;
-            transition: all 0.3s ease;
-            background: #f9fafb;
-            color: #1f2937;
-            position: relative;
-            text-align: left;
-            padding-left: 1.25rem;
-        }
-
-        input:focus,
-        select:focus,
-        textarea:focus {
-            outline: none;
-            border-color: #667eea;
-            background: #ffffff;
-            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1),
-                        0 10px 25px rgba(102, 126, 234, 0.15);
-            transform: translateY(-2px);
-        }
-
-        input:focus + label {
-            color: #667eea;
-        }
-
-        input::placeholder {
-            color: #9ca3af;
-            font-weight: 300;
-        }
-
-        button[type="submit"] {
-            width: 100%;
-            padding: 1.1rem 2rem;
-            font-size: 1.05rem;
-            font-weight: 600;
-            font-family: 'Poppins', sans-serif;
-            color: #ffffff;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            border-radius: 1rem;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            margin-top: 1.5rem;
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
-            position: relative;
-            overflow: hidden;
-        }
-
-        button[type="submit"]::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
-            transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
-        }
-
-        button[type="submit"]:hover::before {
-            width: 300px;
-            height: 300px;
-        }
-
-        button[type="submit"]:hover {
-            transform: translateY(-4px) scale(1.02);
-            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.5);
-        }
-
-        button[type="submit"]:active {
-            transform: translateY(-2px) scale(0.98);
-        }
-
-        ul {
-            list-style: none;
-            margin-top: 0.75rem;
-            animation: slideIn 0.3s ease;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateX(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        ul[style*="color:red"] {
-            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-            border-left: 4px solid #ef4444;
-            padding: 1rem 1.25rem;
-            border-radius: 0.75rem;
-        }
-
-        ul[style*="color:red"] li {
-            color: #dc2626;
-            font-size: 0.875rem;
-            font-weight: 500;
-            margin: 0.5rem 0;
-            display: flex;
+        .back-link {
+            display: inline-flex;
             align-items: center;
-        }
-
-        ul[style*="color:red"] li::before {
-            content: "⚠";
-            margin-right: 0.5rem;
-            font-size: 1.1rem;
-            animation: pulse 1.5s ease infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        .messages {
-            grid-column: span 2;
-        }
-
-        .messages p {
-            padding: 1.25rem 2rem;
-            border-radius: 1rem;
-            margin: 1rem 0;
+            gap: 8px;
+            color: rgba(255,255,255,.9);
+            text-decoration: none;
+            font-size: .9rem;
             font-weight: 500;
-            text-align: center;
-            animation: fadeInDown 0.5s ease;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 14px;
         }
-
-        @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .back-link:hover { color: #fff; text-decoration: underline; }
+        .auth-card {
+            display: grid;
+            grid-template-columns: 0.95fr 1.35fr;
+            background: rgba(255,255,255,0.96);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 24px 70px rgba(0,0,0,.28);
+            min-height: 560px;
         }
-
-        .messages p[style*="green"] {
-            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-            border-left: 4px solid #10b981;
-            color: #047857 !important;
+        .brand-panel {
+            background: linear-gradient(180deg, rgba(91,110,232,.95) 0%, rgba(118,75,162,.95) 100%);
+            color: #fff;
+            padding: 40px 34px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
         }
-
-        .messages p[style*="red"] {
-            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-            border-left: 4px solid #ef4444;
-            color: #dc2626 !important;
-        }
-
-        hr {
-            display: none;
-        }
-
-        select {
-            cursor: pointer;
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%23667eea' d='M8 11L3 6h10z'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 1rem center;
-            padding-right: 3rem;
-        }
-
-        input[type="checkbox"],
-        input[type="radio"] {
-            width: auto;
-            margin-right: 0.75rem;
-            cursor: pointer;
-            accent-color: #667eea;
-        }
-
-        small {
-            display: block;
-            margin-top: 0.5rem;
-            color: #6b7280;
-            font-size: 0.85rem;
-            font-weight: 300;
-        }
-
-        @media (max-width: 968px) {
-            .container {
-                grid-template-columns: 1fr;
-                gap: 2rem;
-            }
-
-            h1 {
-                grid-column: span 1;
-                font-size: 2rem;
-            }
-
-            form {
-                padding: 2rem;
-            }
-
-            body {
-                padding: 1rem;
-            }
-
-            .messages {
-                grid-column: span 1;
-            }
-        }
-
-        @media (max-width: 480px) {
-            h1 {
-                font-size: 1.5rem;
-            }
-
-            form {
-                padding: 1.5rem;
-                border-radius: 1.5rem;
-            }
-
-            button[type="submit"] {
-                padding: 1rem;
-            }
-        }
-
-
-        .particle {
+        .brand-panel::after {
+            content: '';
             position: absolute;
-            width: 4px;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.5);
+            width: 260px; height: 260px;
             border-radius: 50%;
-            pointer-events: none;
+            background: rgba(255,255,255,.08);
+            right: -80px; bottom: -80px;
+        }
+        .brand-badge {
+            width: 64px; height: 64px;
+            border-radius: 18px;
+            background: rgba(255,255,255,.16);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 22px;
+            backdrop-filter: blur(6px);
+        }
+        .brand-panel h1 { font-size: 2rem; line-height: 1.2; margin-bottom: 12px; font-weight: 700; }
+        .brand-panel p { color: rgba(255,255,255,.88); font-size: .95rem; line-height: 1.7; max-width: 300px; }
+        .brand-points { margin-top: 28px; display: grid; gap: 12px; }
+        .brand-point { display: flex; align-items: flex-start; gap: 10px; font-size: .9rem; color: rgba(255,255,255,.92); }
+        .brand-point .dot {
+            width: 28px; height: 28px; border-radius: 8px;
+            background: rgba(255,255,255,.16);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .85rem; flex-shrink: 0;
+        }
+        .brand-foot { font-size: .8rem; color: rgba(255,255,255,.72); margin-top: 24px; }
+
+        .form-panel { padding: 28px 30px 26px; display: flex; flex-direction: column; }
+        .tabs {
+            display: inline-flex;
+            align-self: flex-start;
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 10px 18px;
+            font-family: 'Poppins', sans-serif;
+            font-size: .92rem;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            color: #6b7280;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all .25s ease;
+        }
+        .tab-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+        }
+        .tab-btn:hover:not(.active) { color: var(--primary); }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        .panel-head { margin-bottom: 18px; }
+        .panel-title { font-size: 1.45rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+        .panel-sub { font-size: .9rem; color: var(--muted); }
+
+        .messages { margin-bottom: 14px; }
+        .msg { padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; font-size: .86rem; font-weight: 500; }
+        .msg.success { background:#d1fae5; color:#065f46; border-left:4px solid #10b981; }
+        .msg.error { background:#fee2e2; color:#b91c1c; border-left:4px solid #ef4444; }
+        .msg.info, .msg.warning { background:#e0e7ff; color:#3730a3; border-left:4px solid #6366f1; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+        .form-grid .mb-3.full { grid-column: span 2; }
+        .mb-3 { margin-bottom: 0; }
+        .login-stack { display: grid; gap: 14px; max-width: 420px; }
+        label { display:block; font-weight:600; font-size:.82rem; color:#374151; margin-bottom:6px; }
+        input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: .92rem;
+            font-family: 'Poppins', sans-serif;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            background: #fbfbfd;
+            color: #1f2937;
+            transition: all .22s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #7c8cf0;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(102,126,234,.10);
+        }
+        .actions { margin-top: 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        button[type="submit"] {
+            min-width: 180px;
+            padding: 12px 22px;
+            font-size: .95rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            color: #fff;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(102,126,234,.32);
+            transition: all .25s ease;
+        }
+        button[type="submit"]:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(102,126,234,.42); }
+        .actions .hint { font-size: .8rem; color: #9ca3af; }
+        ul.errors { list-style:none; margin-top:6px; padding:8px 10px; background:#fee2e2; border-left:4px solid #ef4444; border-radius:8px; }
+        ul.errors li { color:#dc2626; font-size:.8rem; line-height: 1.4; }
+        #student-login-error { margin: 0 0 14px; padding: 10px 12px; background:#fee2e2; border-left:4px solid #ef4444; border-radius:8px; color:#b91c1c; font-size:.84rem; line-height:1.45; }
+        .field-errors-spacer { min-height: 0; }
+
+        @media (max-width: 900px) {
+            .auth-card { grid-template-columns: 1fr; min-height: auto; }
+            .brand-panel { padding: 28px 24px; }
+            .brand-panel p { max-width: none; }
+            .form-panel { padding: 24px 22px; }
+        }
+        @media (max-width: 640px) {
+            body { padding: 14px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-grid .mb-3.full { grid-column: span 1; }
+            .brand-panel h1 { font-size: 1.7rem; }
+            .panel-title { font-size: 1.25rem; }
+            button[type="submit"] { width: 100%; }
+            .login-stack { max-width: none; }
         }
     </style>
 </head>
 <body>
+    <div class="shell">
+        <a class="back-link" href="{% url 'app:home' %}">← Volver al inicio</a>
 
-<div class="container">
-    <h1>🎓 Login Estudiante</h1>
-    <form method="POST">
-        {% csrf_token %}
-        <input type="hidden" name="form_type" value="login">
+        <div class="auth-card">
+            <aside class="brand-panel">
+                <div>
+                    <div class="brand-badge">🎓</div>
+                    <h1>Portal<br>Estudiante</h1>
+                    <p>Accede a tu espacio académico para consultar notas, evaluaciones y tu perfil en un solo lugar.</p>
+                    <div class="brand-points">
+                        <div class="brand-point"><span class="dot">📘</span><span>Consulta tus calificaciones y evaluaciones.</span></div>
+                        <div class="brand-point"><span class="dot">👤</span><span>Mantén tu perfil y datos al día.</span></div>
+                        <div class="brand-point"><span class="dot">🔐</span><span>Acceso seguro con tu cuenta aprobada.</span></div>
+                    </div>
+                </div>
+                <div class="brand-foot">Si aún no tienes cuenta, envía tu solicitud y espera la aprobación del administrador.</div>
+            </aside>
 
-        {% for field in form_login %}
-            <div class="mb-3">
-                {{ field.label_tag }}
-                {{ field }}
-                {% if field.errors %}
-                    <ul style="color:red;">
-                        {% for error in field.errors %}
-                            <li>{{ error }}</li>
+            <main class="form-panel">
+                <div class="tabs">
+                    <button type="button" class="tab-btn active" data-tab="login">Iniciar sesión</button>
+                    <button type="button" class="tab-btn" data-tab="registro">Registrarse</button>
+                </div>
+
+                <section class="panel active" id="panel-login">
+                    <div class="panel-head">
+                        <h2 class="panel-title">Bienvenido de nuevo</h2>
+                        <p class="panel-sub">Ingresa con tu correo y contraseña.</p>
+                    </div>
+
+                    {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                            <div class="msg {{ message.tags }}">{{ message }}</div>
                         {% endfor %}
-                    </ul>
-                {% endif %}
-            </div>
-        {% endfor %}
+                    </div>
+                    {% endif %}
 
-        {% if form_login.non_field_errors %}
-            <ul style="color:red;">
-                {% for error in form_login.non_field_errors %}
-                    <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
+                    <form method="POST" action="" id="student-login-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="login">
+                        <div id="student-login-error" class="errors" role="alert" aria-live="polite" hidden></div>
+                        <div class="login-stack">
+                            {% for field in form_login %}
+                                <div class="mb-3">
+                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.errors %}
+                                        <ul class="errors">
+                                            {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                            {% if form_login.non_field_errors %}
+                                <ul class="errors">
+                                    {% for error in form_login.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                        <div class="actions">
+                            <button type="submit">Entrar</button>
+                            <span class="hint">Usa la cuenta aprobada por administración.</span>
+                        </div>
+                    </form>
+                </section>
 
-        <button type="submit">Ingresar</button>
-    </form>
+                <section class="panel" id="panel-registro">
+                    <div class="panel-head">
+                        <h2 class="panel-title">Solicitud de registro</h2>
+                        <p class="panel-sub">Completa tus datos para que un administrador apruebe tu acceso.</p>
+                    </div>
 
-    <h1>📝 Registro Estudiante</h1>
-    <form method="POST">
-        {% csrf_token %}
-        <input type="hidden" name="form_type" value="registro">
-
-        {% for field in form_registro %}
-            <div class="mb-3">
-                {{ field.label_tag }}
-                {{ field }}
-                {% if field.errors %}
-                    <ul style="color:red;">
-                        {% for error in field.errors %}
-                            <li>{{ error }}</li>
-                        {% endfor %}
-                    </ul>
-                {% endif %}
-            </div>
-        {% endfor %}
-
-        {% if form_registro.non_field_errors %}
-            <ul style="color:red;">
-                {% for error in form_registro.non_field_errors %}
-                    <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-
-        <button type="submit">Registrarse</button>
-    </form>
-
-
-    {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-                <p style="color: {% if message.tags == 'success' %}green{% else %}red{% endif %};">
-                    {{ message }}
-                </p>
-            {% endfor %}
+                    <form method="POST" action="">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="registro">
+                        <div class="form-grid">
+                            {% for field in form_registro %}
+                                <div class="mb-3 {% if field.name == 'direccion' or field.name == 'email' or field.name == 'password' %}full{% endif %}">
+                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.errors %}
+                                        <ul class="errors">
+                                            {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form_registro.non_field_errors %}
+                            <ul class="errors" style="margin-top:12px;">
+                                {% for error in form_registro.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+                            </ul>
+                        {% endif %}
+                        <div class="actions">
+                            <button type="submit">Enviar solicitud</button>
+                            <span class="hint">Tu cuenta quedará pendiente hasta ser aprobada.</span>
+                        </div>
+                    </form>
+                </section>
+            </main>
         </div>
-    {% endif %}
-</div>
+    </div>
 
+    <script>
+        (function () {
+            const btns = document.querySelectorAll('.tab-btn');
+            const panels = {
+                login: document.getElementById('panel-login'),
+                registro: document.getElementById('panel-registro')
+            };
+            function activate(tab, animate) {
+                btns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+                Object.keys(panels).forEach(k => panels[k].classList.toggle('active', k === tab));
+                if (animate && window.gsap) {
+                    gsap.fromTo(panels[tab], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out', clearProps: 'all' });
+                }
+            }
+            btns.forEach(b => b.addEventListener('click', () => activate(b.dataset.tab, true)));
+
+            const loginForm = document.getElementById('student-login-form');
+            const loginError = document.getElementById('student-login-error');
+            const loginButton = loginForm.querySelector('button[type="submit"]');
+            loginForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                loginError.hidden = true;
+                loginButton.disabled = true;
+                try {
+                    const response = await fetch(loginForm.action || window.location.href, {
+                        method: 'POST', body: new FormData(loginForm),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin'
+                    });
+                    const result = await response.json();
+                    if (response.ok && result.ok) {
+                        window.location.assign(result.redirect);
+                        return;
+                    }
+                    loginError.textContent = result.error || 'Correo o contraseña incorrectos. Revisa tus datos.';
+                    loginError.hidden = false;
+                } catch (_) {
+                    loginError.textContent = 'No se pudo conectar. Inténtalo de nuevo.';
+                    loginError.hidden = false;
+                } finally {
+                    loginButton.disabled = false;
+                }
+            });
+
+            const registroHasErrors = !!document.querySelector('#panel-registro .errors');
+            const loginHasErrors = !!document.querySelector('#panel-login .errors');
+            const active = "{{ active_tab|default:'' }}";
+            if (active === 'registro' || (registroHasErrors && !loginHasErrors)) {
+                activate('registro', false);
+            } else {
+                activate('login', false);
+            }
+        })();
+    </script>
+
+  <!-- GSAP effects (sin AOS CSS para evitar pantalla en blanco si falla CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    (function () {
+      function initEffects() {
+        if (!window.gsap) return;
+        gsap.from('.auth-card', { y: 24, opacity: 0, duration: 0.7, ease: 'power2.out', clearProps: 'all' });
+        gsap.from('.brand-panel .brand-badge, .brand-panel h1, .brand-panel p, .brand-point, .brand-foot', {
+          x: -18, opacity: 0, duration: 0.55, stagger: 0.07, ease: 'power2.out', delay: 0.15, clearProps: 'all'
+        });
+        gsap.from('.tabs, .panel-head, .login-stack .mb-3, .form-grid .mb-3, .actions', {
+          y: 14, opacity: 0, duration: 0.45, stagger: 0.05, ease: 'power2.out', delay: 0.2, clearProps: 'all'
+        });
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initEffects);
+      } else {
+        initEffects();
+      }
+      window.addEventListener('load', function () { document.body.style.visibility = 'visible'; });
+    })();
+  </script>
 </body>
 </html>
