@@ -2,3 +2,7 @@
 # Ignorar caché de Python
 __pycache__/
 *.pyc
+
+# Variables de entorno locales (credenciales de base de datos)
+.env
+Proyecto/.env
