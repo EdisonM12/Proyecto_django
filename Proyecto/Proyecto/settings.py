@@ -68,7 +68,10 @@ def _database_from_env():
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-DEBUG = os.environ.get("DJANGO_DEBUG", "true").strip().lower() in {"1", "true", "yes", "on"}
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+DEBUG = os.environ.get(
+    "DJANGO_DEBUG", "false" if IS_VERCEL else "true"
+).strip().lower() in {"1", "true", "yes", "on"}
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
@@ -82,6 +85,31 @@ ALLOWED_HOSTS = [
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
     if host.strip()
 ]
+if IS_VERCEL:
+    # Vercel provides the active deployment host without the scheme.
+    for host in (
+        os.environ.get("VERCEL_URL", ""),
+        os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", ""),
+    ):
+        if host and host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
+    # Supports Vercel preview and production deployment URLs.
+    if ".vercel.app" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(".vercel.app")
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+if IS_VERCEL:
+    CSRF_TRUSTED_ORIGINS.append("https://*.vercel.app")
+    for host in (
+        os.environ.get("VERCEL_URL", ""),
+        os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", ""),
+    ):
+        if host:
+            CSRF_TRUSTED_ORIGINS.append(f"https://{host}")
 
 
 # Application definition
@@ -129,13 +157,25 @@ WSGI_APPLICATION = 'Proyecto.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+DATABASE_CONFIG = _database_from_env()
+if IS_VERCEL and DATABASE_CONFIG is None:
+    raise ImproperlyConfigured(
+        "Vercel necesita una base PostgreSQL persistente. Define DATABASE_URL "
+        "en las variables de entorno del proyecto."
+    )
+
 DATABASES = {
-    "default": _database_from_env()
+    "default": DATABASE_CONFIG
     or {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
     }
 }
+# Vercel functions use short-lived connections. Supabase transaction pooling
+# cannot keep PostgreSQL server-side cursors between transactions.
+if IS_VERCEL:
+    DATABASES["default"]["CONN_MAX_AGE"] = 0
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 
 # Password validation
@@ -172,7 +212,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = []
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
@@ -197,5 +237,7 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "31536000"))
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
-if os.environ.get("DJANGO_TRUST_PROXY_SSL", "").strip().lower() in {"1", "true", "yes", "on"}:
+if os.environ.get(
+    "DJANGO_TRUST_PROXY_SSL", "true" if IS_VERCEL else "false"
+).strip().lower() in {"1", "true", "yes", "on"}:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

@@ -56,6 +56,17 @@ Sin configuración adicional se utiliza `db.sqlite3`. Para PostgreSQL, copia `.e
 
 Antes de desplegar, configura `DJANGO_DEBUG=false`, `DJANGO_SECRET_KEY` con un valor aleatorio persistente y `DJANGO_ALLOWED_HOSTS` con los dominios válidos. No reutilices la clave local ni publiques el archivo `.env`. En producción se activan por defecto las cookies seguras, la redirección HTTPS y HSTS; si usas un proxy TLS, define `DJANGO_TRUST_PROXY_SSL=true` para respetar `X-Forwarded-Proto`.
 
+## Despliegue en Vercel
+
+El proyecto usa detección Django de Vercel: `manage.py` está en la raíz del repositorio y `STATIC_ROOT` apunta a `staticfiles`, que Vercel recopila y publica en su CDN. `.python-version` fija Python 3.13, compatible con el runtime de Vercel. No hace falta crear una función `api/` ni un `vercel.json` de rutas.
+
+1. Importa el repositorio en Vercel y conserva la raíz del proyecto como **Root Directory**.
+2. Añade una base PostgreSQL persistente (por ejemplo, Supabase o Neon) y configura `DATABASE_URL` en los entornos de Vercel. Para Supabase, usa **Transaction pooler** (puerto `6543`) y copia el host y usuario desde **Connect**. La conexión directa puede requerir IPv6 y no es la opción recomendada para funciones serverless. SQLite no es persistente en funciones serverless.
+3. Configura `DJANGO_SECRET_KEY` con un secreto aleatorio persistente y `DJANGO_DEBUG=false`. Vercel habilita de forma automática los hosts `*.vercel.app`; agrega `DJANGO_ALLOWED_HOSTS` si usarás un dominio propio y `DJANGO_CSRF_TRUSTED_ORIGINS` con sus orígenes HTTPS.
+4. Despliega. Después, aplica las migraciones a la base configurada usando el mismo `DATABASE_URL`: `python manage.py migrate`.
+
+Vercel también recopila `staticfiles` automáticamente durante el build. La carpeta local `media/` no es almacenamiento persistente: este proyecto permite subir PDFs, por lo que para conservar archivos nuevos entre ejecuciones hay que conectar un almacenamiento de objetos externo y configurarlo antes de usar esa función en producción. Las migraciones se dejan como paso explícito para evitar que builds de vista previa migren accidentalmente la base de producción.
+
 ## Módulos principales
 
 - Inscripción, aprobación y consulta del perfil del estudiante.
