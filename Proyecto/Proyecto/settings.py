@@ -10,106 +10,22 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
-import os
 from pathlib import Path
-from urllib.parse import unquote, urlparse
-from django.core.exceptions import ImproperlyConfigured
-from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-
-def _load_env_file(path):
-    """Carga variables desde .env sin dependencias externas."""
-    if not path.exists():
-        return
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
-
-
-_load_env_file(BASE_DIR / ".env")
-
-
-def _database_from_env():
-    """Devuelve la config de Postgres si hay variables; si no, None (SQLite)."""
-    url = os.environ.get("DATABASE_URL", "").strip()
-    if url.startswith(("postgres://", "postgresql://")):
-        parsed = urlparse(url)
-        return {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": unquote(parsed.path.lstrip("/")) or "postgres",
-            "USER": unquote(parsed.username or ""),
-            "PASSWORD": unquote(parsed.password or ""),
-            "HOST": parsed.hostname or "",
-            "PORT": str(parsed.port or 5432),
-            "OPTIONS": {"sslmode": os.environ.get("DB_SSLMODE", "require")},
-        }
-
-    engine = os.environ.get("DB_ENGINE", "").strip().lower()
-    if engine in ("postgres", "postgresql"):
-        return {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ.get("DB_NAME", "postgres"),
-            "USER": os.environ.get("DB_USER", "postgres"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", ""),
-            "HOST": os.environ.get("DB_HOST", ""),
-            "PORT": os.environ.get("DB_PORT", "5432"),
-            "OPTIONS": {"sslmode": os.environ.get("DB_SSLMODE", "require")},
-        }
-    return None
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-IS_VERCEL = bool(os.environ.get("VERCEL"))
-DEBUG = os.environ.get(
-    "DJANGO_DEBUG", "false" if IS_VERCEL else "true"
-).strip().lower() in {"1", "true", "yes", "on"}
+SECRET_KEY = 'django-insecure-)w-v5rb(bptm%(r9$jo6&zq&o=9%*_m4wsepy%!3n%&tl2$0-y'
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
-if not SECRET_KEY:
-    if not DEBUG:
-        raise ImproperlyConfigured("Define DJANGO_SECRET_KEY when DJANGO_DEBUG is false.")
-    # A local-only key avoids committing a reusable signing secret.
-    SECRET_KEY = get_random_secret_key()
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = True
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
-    if host.strip()
-]
-if IS_VERCEL:
-    # Vercel provides the active deployment host without the scheme.
-    for host in (
-        os.environ.get("VERCEL_URL", ""),
-        os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", ""),
-    ):
-        if host and host not in ALLOWED_HOSTS:
-            ALLOWED_HOSTS.append(host)
-    # Supports Vercel preview and production deployment URLs.
-    if ".vercel.app" not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append(".vercel.app")
-
-CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
-    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
-    if origin.strip()
-]
-if IS_VERCEL:
-    CSRF_TRUSTED_ORIGINS.append("https://*.vercel.app")
-    for host in (
-        os.environ.get("VERCEL_URL", ""),
-        os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", ""),
-    ):
-        if host:
-            CSRF_TRUSTED_ORIGINS.append(f"https://{host}")
+ALLOWED_HOSTS = []
 
 
 # Application definition
@@ -157,25 +73,21 @@ WSGI_APPLICATION = 'Proyecto.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASE_CONFIG = _database_from_env()
-if IS_VERCEL and DATABASE_CONFIG is None:
-    raise ImproperlyConfigured(
-        "Vercel necesita una base PostgreSQL persistente. Define DATABASE_URL "
-        "en las variables de entorno del proyecto."
-    )
+import os
+import dj_database_url
+
+db_url = os.environ.get('DATABASE_URL') or os.environ.get('POSTGRES_URL')
+if db_url:
+    db_url = db_url.split('?')[0]  # quita parámetros extra que Django no entiende
 
 DATABASES = {
-    "default": DATABASE_CONFIG
-    or {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    'default': dj_database_url.parse(
+        db_url,
+        conn_max_age=0,
+        ssl_require=True,
+    )
 }
-# Vercel functions use short-lived connections. Supabase transaction pooling
-# cannot keep PostgreSQL server-side cursors between transactions.
-if IS_VERCEL:
-    DATABASES["default"]["CONN_MAX_AGE"] = 0
-    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 
 
 # Password validation
@@ -212,7 +124,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = '/static/'
+STATIC_URL = 'static/'
 STATICFILES_DIRS = []
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
@@ -224,20 +136,3 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SAMESITE = "Lax"
-CSRF_COOKIE_SAMESITE = "Lax"
-if not DEBUG:
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
-    SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "true").strip().lower() in {
-        "1", "true", "yes", "on",
-    }
-    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "31536000"))
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_HSTS_PRELOAD = True
-if os.environ.get(
-    "DJANGO_TRUST_PROXY_SSL", "true" if IS_VERCEL else "false"
-).strip().lower() in {"1", "true", "yes", "on"}:
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
