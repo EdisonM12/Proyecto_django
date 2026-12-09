@@ -695,12 +695,12 @@
 <nav class="barra-navegacion">
     <div class="contenedor">
         <div class="contenido-nav">
-            <a href="#" class="logo">
+            <a href="{% url 'app:home' %}" class="logo">
                 <div class="icono-logo">EB</div>
                 <span>Educación Básica</span>
             </a>
 
-            <button class="alternador-movil" id="alternadorMovil">
+            <button type="button" class="alternador-movil" id="alternadorMovil" aria-label="Abrir menú">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -715,22 +715,22 @@
                             <i class="fa-solid fa-chevron-down"></i>
                         </summary>
                         <div class="menu-desplegable">
-                            <a href="#" class="item-desplegable" id="lista"
+                            <a href="{% url 'app:listar_estudiantes' %}" class="item-desplegable" id="lista"
                                data-url="{% url 'app:listar_estudiantes' %}">
                                 <i class="fa-solid fa-list"></i>
                                 <span>Lista de Estudiantes</span>
                             </a>
-                            <a class="item-desplegable" href="#" id="crear" data-url="{% url 'app:ver_pendiente' %}">
+                            <a class="item-desplegable" href="{% url 'app:ver_pendiente' %}" id="crear" data-url="{% url 'app:ver_pendiente' %}">
                                 <i class="fa-solid fa-user-plus"></i>
                                 <span>Agregar Registro</span>
                             </a>
-                            <a href="#" class="item-desplegable" id="editar1"
+                            <a href="{% url 'app:editar_estudiantes' %}" class="item-desplegable" id="editar1"
                                data-url="{% url 'app:editar_estudiantes' %}">
                                 <i class="bi bi-pencil-square"></i>
                                 <span>Editar Estudiantes</span>
                             </a>
 
-                            <a href="#" class="item-desplegable" id="eliminar1"
+                            <a href="{% url 'app:eliminar_estudiantes' %}" class="item-desplegable" id="eliminar1"
                                data-url="{% url 'app:eliminar_estudiantes' %}">
                                 <i class="bi bi-trash"></i>
                                 <span>Eliminar Estudiantes</span>
@@ -746,21 +746,21 @@
                             <i class="fa-solid fa-chevron-down"></i>
                         </summary>
                         <div class="menu-desplegable">
-                            <a href="#" class="item-desplegable" id="lista1"
+                            <a href="{% url 'app:listar_profesores' %}" class="item-desplegable" id="lista1"
                                data-url="{% url 'app:listar_profesores' %}">
                                 <i class="fa-solid fa-list"></i>
                                 <span>Lista de Profesores</span>
                             </a>
-                            <a class="item-desplegable" href="#" id="crear1" data-url="{% url 'app:crear_profesor' %}">
+                            <a class="item-desplegable" href="{% url 'app:crear_profesor' %}" id="crear1" data-url="{% url 'app:crear_profesor' %}">
                                 <i class="fa-solid fa-user-plus"></i>
                                 <span>Agregar Profesores</span>
                             </a>
-                            <a class="item-desplegable" href="#" id="lista1_profesor"
+                            <a class="item-desplegable" href="{% url 'app:editar_profesor' %}" id="lista1_profesor"
                                data-url="{% url 'app:editar_profesor' %}">
                                 <i class="bi bi-pencil-square"></i>
                                 <span>Editar Profesores</span>
                             </a>
-                            <a class="item-desplegable" href="#" id="lista1_eliminar"
+                            <a class="item-desplegable" href="{% url 'app:eliminar_profesor' %}" id="lista1_eliminar"
                                data-url="{% url 'app:eliminar_profesor' %}">
                                 <i class="bi bi-trash"></i>
                                 <span>Eliminar Profesores</span>
@@ -776,19 +776,19 @@
                             <i class="fa-solid fa-chevron-down"></i>
                         </summary>
                         <div class="menu-desplegable">
-                            <a href="#" class="item-desplegable" id="lista3" data-url="{% url 'app:listar_materia' %}">
+                            <a href="{% url 'app:listar_materia' %}" class="item-desplegable" id="lista3" data-url="{% url 'app:listar_materia' %}">
                                 <i class="fa-solid fa-list"></i>
                                 <span>Lista de Materia</span>
                             </a>
-                            <a class="item-desplegable" href="#" id="crear3" data-url="{% url 'app:crear_materia' %}">
+                            <a class="item-desplegable" href="{% url 'app:crear_materia' %}" id="crear3" data-url="{% url 'app:crear_materia' %}">
                                 <i class="fa-solid fa-user-plus"></i>
                                 <span>Agregar Materia</span>
                             </a>
-                            <a class="item-desplegable" href="#" id="editar3" data-url="{% url 'app:editar_materia' %}">
+                            <a class="item-desplegable" href="{% url 'app:editar_materia' %}" id="editar3" data-url="{% url 'app:editar_materia' %}">
                                 <i class="fa-solid fa-chart-simple"></i>
                                 <span>Editar Materia</span>
                             </a>
-                            <a class="item-desplegable" href="#" id="eliminar3"
+                            <a class="item-desplegable" href="{% url 'app:eliminar_materia' %}" id="eliminar3"
                                data-url="{% url 'app:eliminar_materia' %}">
                                 <i class="fa-solid fa-graduation-cap"></i>
                                 <span>Eliminar Materia</span>
@@ -806,19 +806,19 @@
                             <i class="fa-solid fa-chevron-down"></i>
                         </summary>
                         <div class="menu-desplegable">
-                            <a href="#" class="item-desplegable" id="lista2" data-url="{% url 'app:listar_cursos' %}">
+                            <a href="{% url 'app:listar_cursos' %}" class="item-desplegable" id="lista2" data-url="{% url 'app:listar_cursos' %}">
                                 <i class="fa-solid fa-list"></i>
                                 <span>Lista de Cursos</span>
                             </a>
-                            <a class="item-desplegable" href="#" id="crear2" data-url="{% url 'app:crear_curso' %}">
+                            <a class="item-desplegable" href="{% url 'app:crear_curso' %}" id="crear2" data-url="{% url 'app:crear_curso' %}">
                                 <i class="fa-solid fa-user-plus"></i>
                                 <span>Agregar Cursos</span>
                             </a>
-                            <a class="item-desplegable" href="#" id="editar22" data-url="{% url 'app:editar_curso' %}"> <i
+                            <a class="item-desplegable" href="{% url 'app:editar_curso' %}" id="editar22" data-url="{% url 'app:editar_curso' %}"> <i
                                     class="fa-solid fa-chart-simple"></i>
                                 <span>Editar Cursos</span>
                             </a>
-                            <a class="item-desplegable" href="#" id="eliminar22" data-url="{% url 'app:eliminar_curso' %}">
+                            <a class="item-desplegable" href="{% url 'app:eliminar_curso' %}" id="eliminar22" data-url="{% url 'app:eliminar_curso' %}">
                                 <i class="fa-solid fa-graduation-cap"></i>
                                 <span>Eliminar cursos</span>
                             </a>
@@ -826,7 +826,7 @@
                     </details>
                 </li>
                 <li>
-                    <button class="boton-eliminar" onclick="location.href='{% url 'app:opciones' %}' ">
+                    <button type="button" class="boton-eliminar" aria-label="Cerrar sesión" onclick="location.href='{% url 'app:logout' %}'">
                         <svg viewBox="0 0 448 512">
                             <path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"></path>
                         </svg>
@@ -942,9 +942,6 @@
         alternadorMovil.classList.toggle('activo');
         menuNav.classList.toggle('activo');
     });
-
-    document.getElementById('')
-
 
     document.addEventListener('click', (e) => {
         if (!alternadorMovil.contains(e.target) && !menuNav.contains(e.target)) {

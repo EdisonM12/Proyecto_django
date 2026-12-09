@@ -245,7 +245,7 @@
         <h1><i class="fas fa-clipboard-list"></i> Solicitudes Pendientes</h1>
         <p>Revisa y gestiona las solicitudes de registro de estudiantes</p>
 
-        <a href="{% url 'app:inicio' %}" class="btn btn-back" style="
+        <a href="{% url 'app:home' %}" class="btn btn-back" style="
         display: inline-block;
         margin-top: 15px;
         padding: 10px 20px;
@@ -296,9 +296,13 @@
                     <a href="{% url 'app:aceptar_pendiente' estudiante.id %}" class="btn btn-accept">
                         <i class="fas fa-check"></i> Aceptar
                     </a>
-                    <button class="btn btn-reject">
-                        <i class="fas fa-times"></i> Rechazar
-                    </button>
+                    <form method="post" action="{% url 'app:rechazar_pendiente' estudiante.id %}"
+                          onsubmit="return confirm('¿Rechazar y eliminar esta solicitud?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-reject">
+                            <i class="fas fa-times"></i> Rechazar
+                        </button>
+                    </form>
                 </div>
             </div>
         {% endfor %}

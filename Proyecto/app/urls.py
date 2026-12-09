@@ -36,6 +36,7 @@ urlpatterns = [
 
 
      path('verPendiente/',views.ver_pendientes, name = "ver_pendiente"),
+     path('rechazar/<int:id>/', views.rechazar_pendiente, name='rechazar_pendiente'),
      path('aceptar//<int:id>/', views.aceptar_pendiente, name = "aceptar_pendiente"),
 
 
@@ -88,6 +89,7 @@ urlpatterns = [
 
 
     path('perfil/', views.perfil_estudiante, name= 'perfil'),
+    path('perfil/editar/', views.editar_perfil_estudiante, name='editar_perfil'),
     path('notas_estudiante/', views.views_notas, name='notas_estudiante'),
     path('ver_evaluaciones/', views.ver_evaluaciones, name = 'evaluaciones_ver')
 

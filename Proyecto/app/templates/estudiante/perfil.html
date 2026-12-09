@@ -348,11 +348,11 @@
 
 
             <div class="acciones-perfil">
-                <a href="#" class="btn-accion btn-editar">
+                <a href="{% url 'app:editar_perfil' %}" class="btn-accion btn-editar">
                     <i class="fas fa-edit"></i>
                     Editar Perfil
                 </a>
-                <a href="#" class="btn-accion btn-cerrar">
+                <a href="{% url 'app:logout' %}" class="btn-accion btn-cerrar">
                     <i class="fas fa-sign-out-alt"></i>
                     Cerrar Sesión
                 </a>

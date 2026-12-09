@@ -5,7 +5,7 @@ from django.db.models.deletion import ProtectedError
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Estudiante,Evaluaciones, Profesor, Curso, Calificacion, Materia, LoginProfesor, Estudiantes_pendientes, LoginEstudiante
-from .forms import Login1, EstudianteForm, EvaluacionesForm, ProfesorForm, CursoForm, CalificacionForm, MateriaForm, Login2, Login3, PendientesForm
+from .forms import Login1, EstudianteForm, EvaluacionesForm, ProfesorForm, CursoForm, CalificacionForm, MateriaForm, Login2, Login3, PendientesForm, PerfilEstudianteForm
 from django.contrib.auth import logout
 from django.contrib.auth.hashers import make_password
 from .utils.decorador import encrypt, decrypt
@@ -104,6 +104,17 @@ def perfil_estudiante(request):
 
     return render(request, "estudiante/perfil.html", {"estudiante": estudiante})
 
+
+@student_required
+def editar_perfil_estudiante(request):
+    estudiante = get_object_or_404(Estudiante, id=request.session.get("estudiante_id"))
+    form = PerfilEstudianteForm(request.POST or None, instance=estudiante)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Tu perfil se actualizó correctamente.")
+        return redirect("app:perfil")
+    return render(request, "estudiante/editar_perfil.html", {"form": form})
+
 @student_required
 def views_notas(request):
     estudiante_id = request.session.get("estudiante_id")
@@ -146,6 +157,16 @@ def ver_evaluaciones(request):
 def ver_pendientes(request):
     persona = Estudiantes_pendientes.objects.filter(estado="PENDIENTE")
     return render(request, 'estudiante/pendiente.html', {"pendiente":persona})
+
+
+@admin_required
+def rechazar_pendiente(request, id):
+    if request.method != "POST":
+        return redirect("app:ver_pendiente")
+    pendiente = get_object_or_404(Estudiantes_pendientes, id=id, estado="PENDIENTE")
+    pendiente.delete()
+    messages.success(request, "La solicitud fue rechazada.")
+    return redirect("app:ver_pendiente")
 
 
 def registrar_pendiente(request):

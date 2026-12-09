@@ -427,3 +427,18 @@ class MateriaForm(forms.ModelForm):
             'nombre': forms.TextInput(attrs={'class': 'form-control'}),
             'profesor': forms.Select(attrs={'class': 'form-control'}),
         }
+
+
+class PerfilEstudianteForm(forms.ModelForm):
+    class Meta:
+        model = Estudiante
+        fields = ['nombre', 'apellido', 'direccion', 'telefono']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
+            'apellido': forms.TextInput(attrs={'class': 'form-control'}),
+            'direccion': forms.TextInput(attrs={'class': 'form-control'}),
+            'telefono': forms.TextInput(attrs={'class': 'form-control'}),
+        }
+
+    def clean_telefono(self):
+        return self.cleaned_data.get('telefono') or None

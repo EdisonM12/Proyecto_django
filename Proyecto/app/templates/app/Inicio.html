@@ -494,12 +494,6 @@
         </div>
 
         <div class="footer fade-in">
-            <div class="footer-links">
-                <a href="#">Ayuda</a>
-                <a href="#">Términos de Uso</a>
-                <a href="#">Privacidad</a>
-                <a href="#">Contacto</a>
-            </div>
             <p>&copy; 2026 Educación Básica · Portal académico</p>
         </div>
     </div>
@@ -578,8 +572,8 @@
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
 
-                card.style.setProperty('--mouse-x', ${x}px);
-                card.style.setProperty('--mouse-y', ${y}px);
+                card.style.setProperty('--mouse-x', x + 'px');
+                card.style.setProperty('--mouse-y', y + 'px');
             });
 
             card.addEventListener('mouseenter', () => {

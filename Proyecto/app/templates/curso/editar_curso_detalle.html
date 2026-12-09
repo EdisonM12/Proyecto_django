@@ -93,7 +93,7 @@ form.card .btn + .btn {
   {% csrf_token %}
   {{ form.as_p }}
   <button class="btn btn-primary">Actualizar</button>
-  <a class="btn btn-secondary" href="{% url 'app:inicio' %}">Volver</a>
+  <a class="btn btn-secondary" href="{% url 'app:home' %}">Volver</a>
 </form>
 {% endblock %}
 

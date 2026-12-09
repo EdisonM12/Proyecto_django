@@ -420,14 +420,14 @@
       </form>
 
       <div class="login-footer">
-        <a href="#">¿Olvidaste tu contraseña?</a>
+        <span class="password-help">Si olvidaste tu contraseña, solicita ayuda al administrador.</span>
       </div>
     </div>
   </div>
 
-  <div class="volver" onclick="location.href='{% url 'app:home' %}'">
+  <a class="volver" href="{% url 'app:home' %}">
     Volver
-  </div>
+  </a>
 
   <script>
 
