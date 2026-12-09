@@ -60,7 +60,7 @@ Antes de desplegar, configura `DJANGO_DEBUG=false`, `DJANGO_SECRET_KEY` con un v
 
 El proyecto usa detección Django de Vercel: `manage.py` está en la raíz del repositorio y `STATIC_ROOT` apunta a `staticfiles`, que Vercel recopila y publica en su CDN. `.python-version` fija Python 3.13, compatible con el runtime de Vercel. No hace falta crear una función `api/` ni un `vercel.json` de rutas.
 
-1. Importa el repositorio en Vercel y conserva la raíz del proyecto como **Root Directory**.
+1. Importa el repositorio en Vercel y configura **Root Directory** como `Proyecto` (la carpeta que contiene `manage.py` y `requirements.txt`).
 2. Añade una base PostgreSQL persistente (por ejemplo, Supabase o Neon) y configura `DATABASE_URL` en los entornos de Vercel. Para Supabase, usa **Transaction pooler** (puerto `6543`) y copia el host y usuario desde **Connect**. La conexión directa puede requerir IPv6 y no es la opción recomendada para funciones serverless. SQLite no es persistente en funciones serverless.
 3. Configura `DJANGO_SECRET_KEY` con un secreto aleatorio persistente y `DJANGO_DEBUG=false`. Vercel habilita de forma automática los hosts `*.vercel.app`; agrega `DJANGO_ALLOWED_HOSTS` si usarás un dominio propio y `DJANGO_CSRF_TRUSTED_ORIGINS` con sus orígenes HTTPS.
 4. Despliega. Después, aplica las migraciones a la base configurada usando el mismo `DATABASE_URL`: `python manage.py migrate`.
